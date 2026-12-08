@@ -1,96 +1,78 @@
+# n8n easy install
 
-# Installation de n8n avec Multipass et Cloudflared
+Self-host [n8n](https://n8n.io) at home in a few minutes: an Ubuntu VM created with Multipass, n8n and Postgres in Docker, exposed safely through a Cloudflare Tunnel (no open port on your router), and kept up to date by Watchtower.
 
-Ce projet permet de créer une instance n8n de chez soi via un tunnel SSH (cloudflared) en utilisant multipass pour créer une VM. Il y a également Watchtower qui permet une MàJ automatique de n8n.
+## What you get
 
----
+| Service | Role |
+|---|---|
+| `n8nio/n8n` | n8n itself |
+| `postgres:16-alpine` | its database |
+| `cloudflare/cloudflared` | the tunnel to your domain, no port forwarding |
+| `containrrr/watchtower` | automatic n8n updates |
 
-## Prérequis
+## Requirements
 
-- Un nom de domaine enregistré ou proxisé sur Cloudflare
-- Multipass installé sur votre machine hôte
+- A domain registered on or proxied through Cloudflare
+- [Multipass](https://canonical.com/multipass) on your host machine
 
-## Étapes d'installation
+## Install
 
-### 1. Installation de Multipass
-
-Téléchargez et installez Multipass depuis le site officiel : [https://canonical.com/multipass](https://canonical.com/multipass)
-
-### 2. Création de l'instance Ubuntu avec Docker
-
-Ouvrez le terminal de votre machine hôte et exécutez la commande suivante :
+### 1. Create an Ubuntu VM with Docker
 
 ```bash
 multipass launch docker --name n8n --cpus 4 --memory 8G --disk 50G
-```
-
-### 3. Connexion à l'instance Multipass
-
-```bash
 multipass shell n8n
 ```
 
-### 4. Clonage du repository
-
-Une fois connecté à l'instance, clonez le repository :
+### 2. Get the project
 
 ```bash
-git clone https://github.com/JeremieAlcaraz/n8n-cloudflared-install-multipass.git
+git clone https://github.com/JeremieAlcaraz/n8n-easy-install.git
+cd n8n-easy-install
 ```
 
-### 5. Configuration du fichier .env
-
-#### 5.1 Démarrer le script d'initialisation
-
-Se placer dans le dossier 
-
-```bash
-cd n8n-cloudflared-install-multipass.git
-```
-
-Rendre le script exécutable
+### 3. Create the `.env` file
 
 ```bash
 chmod +x init.sh
-```
-
-Exécuter le script d'initialisation 
-
-```bash
 ./init.sh
 ```
 
-#### 5.2 Création du tunnel Cloudflared
+The script asks for your database credentials, your domain and your Cloudflare Tunnel token (see [`.env.example`](.env.example)).
 
-1. Connectez-vous à [https://one.dash.cloudflare.com](https://one.dash.cloudflare.com)
-2. Naviguez dans le menu latéral vers "Network"
-3. Choisissez "Créer un tunnel cloudflared"
-4. Nommez le tunnel (par exemple : `n8n_app_prod`)
-5. Sélectionnez Docker
-6. Copiez la commande et extrayez uniquement le token
-7. Rentrer les infos suivantes en adaptant votre nom de domaine (puis enregistrer)
+### 4. Create the Cloudflare Tunnel
 
-   ![10109](https://github.com/user-attachments/assets/25416f3a-1dfd-45b8-bfeb-3e6a77d8aa7a)
+1. Sign in to [Cloudflare Zero Trust](https://one.dash.cloudflare.com)
+2. Go to **Networks → Tunnels** and create a `cloudflared` tunnel
+3. Name it (for example `n8n_app_prod`) and pick **Docker**
+4. Copy the command shown and keep only the token, for `init.sh`
+5. Add a public hostname for your domain that points to the n8n service:
 
-Puis suivre les directives dans le terminal ! 
+   ![Cloudflare public hostname settings](https://github.com/user-attachments/assets/25416f3a-1dfd-45b8-bfeb-3e6a77d8aa7a)
 
-### 6. Lancement de l'application
+Then follow the prompts in the terminal.
 
-Une fois le fichier .env ready, lancer la stack n8n avec la commande : 
+### 5. Start n8n
 
 ```bash
 docker compose up -d
 ```
 
-## Dépannage
+n8n is now live on your domain.
 
-- Assurez-vous que votre nom de domaine est correctement configuré sur Cloudflare
-- Vérifiez les permissions et la validité du token Cloudflared
-- Consultez les logs en cas de problème d'installation
+## Troubleshooting
 
-## Ressources
+- Check that your domain is set up correctly in Cloudflare
+- Check that the tunnel token is valid and has the right permissions
+- Read the logs: `docker compose logs -f`
 
-- [Documentation Multipass](https://multipass.run/docs)
-- [Documentation Cloudflare](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/)
-- [Documentation n8n](https://docs.n8n.io/)
+## Resources
 
+- [Multipass docs](https://multipass.run/docs)
+- [Cloudflare Tunnel docs](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/)
+- [n8n docs](https://docs.n8n.io/)
+
+## License
+
+[MIT](LICENSE)
